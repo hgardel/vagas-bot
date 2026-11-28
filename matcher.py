@@ -7,10 +7,12 @@ Ordem de prioridade:
 3. Presencial em Ponta Grossa
 4. Híbrido em São Paulo
 5. Presencial em São Paulo
+6. Híbrido em Curitiba ou Londrina
+7. Presencial em Curitiba ou Londrina
 """
 import unicodedata
 import re
-from config import ALL_CYBER_KEYWORDS, KEYWORDS_ADS, EXCLUDE_KEYWORDS, CIDADE_BASE_PRESENCIAL
+from config import ALL_CYBER_KEYWORDS, KEYWORDS_ADS, EXCLUDE_KEYWORDS, CIDADE_BASE_PRESENCIAL, CIDADES_ALVO_PR
 
 
 def _normalize(text: str) -> str:
@@ -84,6 +86,7 @@ def is_relevant(title: str, location: str, modality: str = "") -> tuple[bool, st
     modalidade_detectada = _detect_modality(title, location, modality)
     esta_em_pg = "ponta grossa" in location_norm
     esta_em_sp = _has_word(location_norm, "sp") or "sao paulo" in location_norm
+    esta_em_cidade_alvo = any(cidade in location_norm for cidade in CIDADES_ALVO_PR)
     eh_brasil = _looks_brazilian(location)
 
     if location.strip() and not eh_brasil:
@@ -97,6 +100,8 @@ def is_relevant(title: str, location: str, modality: str = "") -> tuple[bool, st
             return True, "prioridade_2_hibrido_pg"
         if esta_em_sp and is_cyber:
             return True, "prioridade_4_hibrido_sp"
+        if esta_em_cidade_alvo and is_cyber:
+            return True, "prioridade_6_hibrido_curitiba_londrina"
         return False, "hibrido_fora_de_pg_sp"
 
     if modalidade_detectada == "presencial":
@@ -104,6 +109,8 @@ def is_relevant(title: str, location: str, modality: str = "") -> tuple[bool, st
             return True, "prioridade_3_presencial_pg"
         if esta_em_sp and is_cyber:
             return True, "prioridade_5_presencial_sp"
+        if esta_em_cidade_alvo and is_cyber:
+            return True, "prioridade_7_presencial_curitiba_londrina"
         return False, "presencial_fora_de_pg_sp"
 
     if modalidade_detectada == "desconhecido" and (is_cyber or (is_ads and esta_em_pg)):
