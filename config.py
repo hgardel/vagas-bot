@@ -6,7 +6,6 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 
-# --- Palavras-chave POSITIVAS (título da vaga precisa bater em pelo menos 1) ---
 KEYWORDS_CYBER_PT = [
     "analista de segurança",
     "analista de cibersegurança",
@@ -64,24 +63,20 @@ EXCLUDE_KEYWORDS = [
     "vigilante", "porteiro",
 ]
 
-# --- Regras de localização e prioridade ---
-CIDADE_BASE_PRESENCIAL = "ponta grossa"
-CIDADES_REMOTO_PRIORITARIAS = ["curitiba"]  # mantido por compatibilidade
 
-# Estados vizinhos do Paraná, usados na camada 5 de prioridade
+CIDADE_BASE_PRESENCIAL = "ponta grossa"
+CIDADES_REMOTO_PRIORITARIAS = ["curitiba"]
+CIDADES_ALVO_PR = ["curitiba", "londrina"]
+
 UF_ESTADOS_VIZINHOS = ["sc", "sp", "rs"]
 
-# --- Telegram ---
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 
-# --- Idade máxima da vaga (em dias) ---
 MAX_JOB_AGE_DAYS = 14
 
-# --- Arquivo de controle de vagas já vistas ---
 SEEN_JOBS_FILE = "seen_jobs.json"
 
-# --- User-Agent pra requests ---
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -90,19 +85,10 @@ HEADERS = {
     "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
 }
 
-# --- LinkedIn: quantas páginas (de 10 resultados) buscar por termo+local ---
-# A API do LinkedIn só devolve 10 resultados por página, no parâmetro "start"
-# (0, 10, 20...). O bug antigo travava em start=0 sempre. Isso aqui controla
-# quantas páginas o scraper de LinkedIn vai tentar puxar por busca.
 LINKEDIN_MAX_PAGES = 5  # até 50 resultados por combinação de termo+local
 
-# --- InfoJobs ---
-# ID da província (estado) do Paraná no InfoJobs, confirmado por busca manual.
-# Se descobrir o ID de outro estado que queira adicionar, é só colocar aqui.
 INFOJOBS_PROVINCIA_PARANA = 179
 
-# Termos de busca específicos do InfoJobs (o site é mais literal que o
-# LinkedIn com a keyword, então valem termos separados dos de cima)
 INFOJOBS_SEARCH_TERMS = [
     "cybersecurity",
     "seguranca da informacao",
