@@ -41,6 +41,8 @@ def format_job_message(job: dict, motivo: str) -> str:
         "prioridade_3_presencial_pg": "🥉 PRESENCIAL EM PG",
         "prioridade_4_hibrido_sp": "4️⃣ HÍBRIDO EM SP",
         "prioridade_5_presencial_sp": "5️⃣ PRESENCIAL EM SP",
+        "prioridade_6_hibrido_curitiba_londrina": "6️⃣ HÍBRIDO EM CURITIBA/LONDRINA",
+        "prioridade_7_presencial_curitiba_londrina": "7️⃣ PRESENCIAL EM CURITIBA/LONDRINA",
         "modalidade_desconhecida": "❓ CONFIRA O LOCAL NO LINK ABAIXO:",
     }
     label = prioridade_labels.get(motivo, "")
