@@ -28,11 +28,13 @@ jobs:
       - name: Instalar dependências
         run: pip install -r requirements.txt
 
-      - name: Rodar o bot
+      - name: Executar testes e rodar script
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python main.py
+        run: |
+          pytest
+          python main.py
 
       - name: Salvar vagas já vistas (commit automático)
         if: always()
