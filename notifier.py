@@ -1,6 +1,17 @@
 import requests
 from config import TELEGRAM_TOKEN, TELEGRAM_CHAT_ID
 
+PRIORIDADES = {
+    "prioridade_1_remoto": "1. Home office (Brasil)",
+    "prioridade_2_hibrido_pg": "2. Híbrido em Ponta Grossa",
+    "prioridade_3_presencial_pg": "3. Presencial em Ponta Grossa",
+    "prioridade_4_hibrido_sp": "4. Híbrido em São Paulo",
+    "prioridade_5_presencial_sp": "5. Presencial em São Paulo",
+    "prioridade_6_hibrido_curitiba_londrina": "6. Híbrido em Curitiba ou Londrina",
+    "prioridade_7_presencial_curitiba_londrina": "7. Presencial em Curitiba ou Londrina",
+    "modalidade_desconhecida": "Modalidade não identificada, confira no link",
+}
+
 
 def _descricao_erro(resp) -> str:
     try:
@@ -22,7 +33,7 @@ def send_telegram(text: str) -> bool:
         "link_preview_options": {"is_disabled": True},
     }
     try:
-        resp = requests.post(url, data=payload, timeout=15)
+        resp = requests.post(url, json=payload, timeout=15)
         resp.raise_for_status()
         return True
     except requests.HTTPError:
@@ -31,19 +42,6 @@ def send_telegram(text: str) -> bool:
     except requests.RequestException as e:
         print(f"[ERRO] Falha de rede ao enviar mensagem no Telegram: {type(e).__name__}")
         return False
-
-
-def format_job_message(job: dict, motivo: str) -> str:
-    PRIORIDADES = {
-    "prioridade_1_remoto": "1. Home office (Brasil)",
-    "prioridade_2_hibrido_pg": "2. Híbrido em Ponta Grossa",
-    "prioridade_3_presencial_pg": "3. Presencial em Ponta Grossa",
-    "prioridade_4_hibrido_sp": "4. Híbrido em São Paulo",
-    "prioridade_5_presencial_sp": "5. Presencial em São Paulo",
-    "prioridade_6_hibrido_curitiba_londrina": "6. Híbrido em Curitiba ou Londrina",
-    "prioridade_7_presencial_curitiba_londrina": "7. Presencial em Curitiba ou Londrina",
-    "modalidade_desconhecida": "Modalidade não identificada, confira no link",
-}
 
 
 def format_job_message(job: dict, motivo: str) -> str:
