@@ -55,3 +55,25 @@ def test_sem_credenciais_retorna_false(monkeypatch):
     monkeypatch.setattr(notifier, "TELEGRAM_CHAT_ID", "")
 
     assert notifier.send_telegram("oi") is False
+def test_formato_minimalista_sem_emoji_nem_html():
+    job = {"title": "Analista SOC", "company": "", "location": "Curitiba, PR",
+           "source": "InfoJobs", "url": "https://exemplo.com/1"}
+    msg = notifier.format_job_message(job, "modalidade_desconhecida")
+    assert msg.splitlines()[0] == "Vaga: Analista SOC"
+    assert "Empresa: não informada" in msg
+    assert "<" not in msg
+    assert not any(ord(c) > 0x2000 for c in msg)
+
+
+def test_envio_desativa_preview_do_link(monkeypatch):
+    configurar(monkeypatch)
+    enviados = []
+
+    class Ok:
+        def raise_for_status(self):
+            pass
+
+    monkeypatch.setattr(notifier.requests, "post", lambda url, **k: enviados.append(k) or Ok())
+    assert notifier.send_telegram("oi") is True
+    assert enviados[0]["json"]["link_preview_options"] == {"is_disabled": True}
+    assert "parse_mode" not in enviados[0]["json"]
