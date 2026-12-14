@@ -75,7 +75,7 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 
 MAX_JOB_AGE_DAYS = 14
 
-SEEN_JOBS_FILE = "seen_jobs.json"
+SEEN_JOBS_FILE = os.environ.get("SEEN_JOBS_FILE", "seen_jobs.json")
 
 HEADERS = {
     "User-Agent": (
