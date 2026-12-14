@@ -55,6 +55,8 @@ def test_sem_credenciais_retorna_false(monkeypatch):
     monkeypatch.setattr(notifier, "TELEGRAM_CHAT_ID", "")
 
     assert notifier.send_telegram("oi") is False
+
+
 def test_formato_minimalista_sem_emoji_nem_html():
     job = {"title": "Analista SOC", "company": "", "location": "Curitiba, PR",
            "source": "InfoJobs", "url": "https://exemplo.com/1"}
