@@ -87,7 +87,8 @@ def _parse(html: str) -> list[dict]:
         url = link_el["href"].split("?")[0] if link_el else ""
         if not url:
             continue
-
+        
+        publicada = ""
         time_el = card.find("time")
         if time_el and time_el.get("datetime"):
             try:
@@ -98,12 +99,12 @@ def _parse(html: str) -> list[dict]:
                     data_publicacao = data_publicacao.replace(tzinfo=timezone.utc)
                 if data_publicacao < limite:
                     continue
+                publicada = data_publicacao.date().isoformat()
             except ValueError:
                 pass
 
         company_el = card.find("h4", class_=lambda c: c and "base-search-card__subtitle" in c)
         company = company_el.get_text(strip=True) if company_el else ""
-
         location_el = card.find("span", class_=lambda c: c and "job-search-card__location" in c)
         location = location_el.get_text(strip=True) if location_el else ""
 
@@ -113,5 +114,6 @@ def _parse(html: str) -> list[dict]:
             "location": location,
             "company": company,
             "source": "LinkedIn",
+            "posted": publicada,
         })
     return jobs
