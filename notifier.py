@@ -19,8 +19,7 @@ def send_telegram(text: str) -> bool:
     payload = {
         "chat_id": TELEGRAM_CHAT_ID,
         "text": text,
-        "parse_mode": "HTML",
-        "disable_web_page_preview": False,
+        "link_preview_options": {"is_disabled": True},
     }
     try:
         resp = requests.post(url, data=payload, timeout=15)
@@ -35,22 +34,27 @@ def send_telegram(text: str) -> bool:
 
 
 def format_job_message(job: dict, motivo: str) -> str:
-    prioridade_labels = {
-        "prioridade_1_remoto": "🥇 HOME OFFICE (Brasil)",
-        "prioridade_2_hibrido_pg": "🥈 HÍBRIDO EM PG",
-        "prioridade_3_presencial_pg": "🥉 PRESENCIAL EM PG",
-        "prioridade_4_hibrido_sp": "4️⃣ HÍBRIDO EM SP",
-        "prioridade_5_presencial_sp": "5️⃣ PRESENCIAL EM SP",
-        "prioridade_6_hibrido_curitiba_londrina": "6️⃣ HÍBRIDO EM CURITIBA/LONDRINA",
-        "prioridade_7_presencial_curitiba_londrina": "7️⃣ PRESENCIAL EM CURITIBA/LONDRINA",
-        "modalidade_desconhecida": "❓ CONFIRA O LOCAL NO LINK ABAIXO:",
-    }
-    label = prioridade_labels.get(motivo, "")
-    return (
-        f"{label}\n"
-        f"💼<b>{job['title']}</b>\n"
-        f"🏢 {job.get('company', 'N/A')}\n"
-        f"📍 {job.get('location', 'N/A')}\n"
-        f"🌐 fonte: {job.get('source', 'N/A')}\n"
-        f"🔗 {job['url']}"
-    )
+    PRIORIDADES = {
+    "prioridade_1_remoto": "1. Home office (Brasil)",
+    "prioridade_2_hibrido_pg": "2. Híbrido em Ponta Grossa",
+    "prioridade_3_presencial_pg": "3. Presencial em Ponta Grossa",
+    "prioridade_4_hibrido_sp": "4. Híbrido em São Paulo",
+    "prioridade_5_presencial_sp": "5. Presencial em São Paulo",
+    "prioridade_6_hibrido_curitiba_londrina": "6. Híbrido em Curitiba ou Londrina",
+    "prioridade_7_presencial_curitiba_londrina": "7. Presencial em Curitiba ou Londrina",
+    "modalidade_desconhecida": "Modalidade não identificada, confira no link",
+}
+
+
+def format_job_message(job: dict, motivo: str) -> str:
+    linhas = [
+        f"Vaga: {job['title']}",
+        f"Empresa: {job.get('company') or 'não informada'}",
+        f"Local: {job.get('location') or 'não informado'}",
+        f"Prioridade: {PRIORIDADES.get(motivo, motivo)}",
+    ]
+    if job.get("posted"):
+        linhas.append(f"Data: {job['posted']}")
+    linhas.append(f"Origem: {job.get('source') or 'não informada'}")
+    linhas.append(f"Link: {job['url']}")
+    return "\n".join(linhas)
