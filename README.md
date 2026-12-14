@@ -12,7 +12,7 @@ Bot que busca vagas de cibersegurança júnior em LinkedIn e InfoJobs, filtra pe
 6. Híbrido em Curitiba ou Londrina
 7. Presencial em Curitiba ou Londrina
 
-Vagas sem modalidade identificada chegam com o aviso "CONFIRA O LOCAL". Vagas de suporte de TI e desenvolvedor júnior só entram se forem em Ponta Grossa.
+Vagas sem modalidade identificada chegam com o aviso "Modalidade não identificada, confira no link". Vagas de suporte de TI e desenvolvedor júnior só entram se forem em Ponta Grossa.
 
 ## Testar localmente
 
