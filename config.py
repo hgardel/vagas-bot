@@ -16,7 +16,6 @@ KEYWORDS_CYBER_PT = [
     "secops",
     "security operations center",
     "resposta a incidentes",
-    "analista de ti",
 ]
 
 KEYWORDS_CYBER_EN = [
@@ -46,13 +45,14 @@ KEYWORDS_ADS = [
     "suporte tecnico",
     "estagio de ti",
     "estagiario de ti",
+    "analista de ti",
 ]
 
 # --- Termos NEGATIVOS (se aparecer no título, descarta) ---
 EXCLUDE_KEYWORDS = [
     "senior", "sênior", "sr.", "sr ", "sr",
     "pleno", "lead", "especialista", "mid-level", "mid level", "midlevel",
-    "coordenador", "gerente", "gestor", "head",
+    "coordenador", "gerente", "gestor", "head","pl",
     # área de segurança do trabalho/ocupacional é confundida com
     # segurança da informação por causa da palavra "segurança" sozinha
     "seguranca do trabalho", "segurança do trabalho",
