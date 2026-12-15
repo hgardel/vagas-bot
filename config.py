@@ -66,7 +66,14 @@ EXCLUDE_KEYWORDS = [
 
 CIDADE_BASE_PRESENCIAL = "ponta grossa"
 CIDADES_REMOTO_PRIORITARIAS = ["curitiba"]
-CIDADES_ALVO_PR = ["curitiba", "londrina"]
+CIDADES_ALVO_PR = [
+    "curitiba",
+    "londrina",
+    "araucaria",
+    "pinhais",
+    "sao jose dos pinhais",
+    "colombo",
+]
 
 UF_ESTADOS_VIZINHOS = ["sc", "sp", "rs"]
 
