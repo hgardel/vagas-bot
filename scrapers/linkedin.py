@@ -1,3 +1,4 @@
+import time
 from datetime import datetime, timedelta, timezone
 from bs4 import BeautifulSoup
 from scrapers.http_utils import fetch, save_debug_html
@@ -19,25 +20,35 @@ ENDPOINT = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/sear
 _TPR_SECONDS = MAX_JOB_AGE_DAYS * 86400
 _RESULTS_PER_PAGE = 10  # fixo, definido pela própria API do LinkedIn
 
+# Pausas para não tomar 429. O limite é por IP, e o GitHub Actions compartilha IPs.
+PAUSA_ENTRE_PAGINAS = 6
+PAUSA_ENTRE_BUSCAS = 15
+
+
+class _LinkedInBloqueado(Exception):
+    pass
+
 
 def scrape(debug: bool = False) -> list[dict]:
     jobs = []
-    for term in SEARCH_TERMS:
-        for location in LOCATIONS:
-            jobs += _scrape_all_pages(term, location, debug)
+    try:
+        for term in SEARCH_TERMS:
+            for location in LOCATIONS:
+                jobs += _scrape_all_pages(term, location, debug)
+                time.sleep(PAUSA_ENTRE_BUSCAS)
+    except _LinkedInBloqueado:
+        print("  [AVISO] LinkedIn bloqueou o IP nesta rodada. Guardando o que já foi coletado.")
 
     unique = {j["url"]: j for j in jobs}
     return list(unique.values())
 
 
 def _scrape_all_pages(term: str, location: str, debug: bool) -> list[dict]:
-    """
-    Busca até LINKEDIN_MAX_PAGES páginas (10 resultados cada) pra uma
-    combinação de termo+local. Para cedo se uma página voltar vazia
-    (fim dos resultados, ou LinkedIn bloqueando/limitando o IP).
-    """
     all_jobs = []
     for page in range(LINKEDIN_MAX_PAGES):
+        if page > 0:
+            time.sleep(PAUSA_ENTRE_PAGINAS)
+
         start = page * _RESULTS_PER_PAGE
         html = fetch(ENDPOINT, params={
             "keywords": term,
@@ -47,26 +58,21 @@ def _scrape_all_pages(term: str, location: str, debug: bool) -> list[dict]:
         })
 
         if not html:
-            # fetch() já tentou retries; se voltou None aqui é bloqueio/erro
-            # persistente. Não adianta insistir nas próximas páginas dessa
-            # busca.
-            print(f"  [AVISO] LinkedIn não respondeu pra '{term}' em '{location}' "
-                  f"(página {page}). Pode ser rate limit — parando essa busca.")
-            break
+            # fetch() já tentou de novo. Se ainda falhou, o IP está bloqueado:
+            # não adianta continuar nas outras buscas.
+            raise _LinkedInBloqueado()
 
         if debug:
             save_debug_html(f"linkedin_{location.split(',')[0]}_{term[:15]}_p{page}", html)
 
         page_jobs = _parse(html)
         if not page_jobs:
-            # página vazia = acabaram os resultados dessa busca
-            break
+            break  # acabaram os resultados dessa busca
 
         all_jobs += page_jobs
 
         if len(page_jobs) < _RESULTS_PER_PAGE:
-            # última página parcial, não tem mais o que buscar
-            break
+            break  # última página parcial
 
     return all_jobs
 
@@ -87,7 +93,7 @@ def _parse(html: str) -> list[dict]:
         url = link_el["href"].split("?")[0] if link_el else ""
         if not url:
             continue
-        
+
         publicada = ""
         time_el = card.find("time")
         if time_el and time_el.get("datetime"):

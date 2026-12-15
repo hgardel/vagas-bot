@@ -52,7 +52,7 @@ KEYWORDS_ADS = [
 EXCLUDE_KEYWORDS = [
     "senior", "sênior", "sr.", "sr ", "sr",
     "pleno", "lead", "especialista", "mid-level", "mid level", "midlevel",
-    "coordenador", "gerente", "gestor", "head","pl",
+    "coordenador", "gerente", "gestor", "head", "pl",
     # área de segurança do trabalho/ocupacional é confundida com
     # segurança da informação por causa da palavra "segurança" sozinha
     "seguranca do trabalho", "segurança do trabalho",
@@ -85,7 +85,7 @@ HEADERS = {
     "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
 }
 
-LINKEDIN_MAX_PAGES = 5  # até 50 resultados por combinação de termo+local
+LINKEDIN_MAX_PAGES = 2  # 20 resultados por combinação de termo+local
 
 INFOJOBS_PROVINCIA_PARANA = 179
 
