@@ -113,7 +113,9 @@ def is_relevant(title: str, location: str, modality: str = "") -> tuple[bool, st
             return True, "prioridade_7_presencial_curitiba_londrina"
         return False, "presencial_fora_de_pg_sp"
 
-    if modalidade_detectada == "desconhecido" and (is_cyber or (is_ads and esta_em_pg)):
-        return True, "modalidade_desconhecida"
+    if modalidade_detectada == "desconhecido":
+        local_ok = (not location.strip()) or esta_em_pg or esta_em_sp or esta_em_cidade_alvo
+        if local_ok and (is_cyber or (is_ads and esta_em_pg)):
+            return True, "modalidade_desconhecida"
 
     return False, "nao_bateu_nenhuma_regra"

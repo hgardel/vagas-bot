@@ -43,6 +43,8 @@ CASOS = [
     ("Analista de Segurança Cibernética - PL", SP, "remoto", (False, "excluido_por_senioridade")),
     ("Analista de TI", PG, "", (True, "modalidade_desconhecida")),
     ("Analista de TI", SP, "", (False, "nao_bateu_nenhuma_regra")),
+    ("Analista SOC", "Manaus, AM", "", (False, "nao_bateu_nenhuma_regra")),
+    ("Analista SOC", "", "", (True, "modalidade_desconhecida")),
 ]
 
 
