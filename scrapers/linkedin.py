@@ -57,7 +57,7 @@ def _scrape_all_pages(term: str, location: str, debug: bool) -> list[dict]:
             "f_TPR": f"r{_TPR_SECONDS}",
         })
 
-        if not html:
+        if html is None:
             # fetch() já tentou de novo. Se ainda falhou, o IP está bloqueado:
             # não adianta continuar nas outras buscas.
             raise _LinkedInBloqueado()
