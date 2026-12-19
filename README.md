@@ -40,6 +40,21 @@ Token e chat id nunca vão para o código. Localmente ficam no `.env`, ignorado 
 
 O bot guarda as vagas já notificadas em `seen_jobs.json`, na branch `data`. A `main` fica só com código.
 
+## Filtro opcional com IA (custo zero)
+
+O bot funciona normalmente apenas com `matcher.py`. Se quiser uma segunda camada de avaliação (com **Gemini** como principal e **Groq** como fallback), configure nos Secrets do GitHub Actions (ou no `.env` local):
+
+- `GEMINI_API_KEY`: chave gratuita do Google AI Studio (`gemini-3.5-flash-lite` por padrão).
+- `GROQ_API_KEY`: chave gratuita do Groq Console (`openai/gpt-oss-20b` por padrão).
+- `LLM_PROVIDER_ORDER`: ordem de tentativa (padrão `gemini,groq`; deixe vazio para desativar).
+- `LLM_MAX_CALLS_PER_RUN`: limite de vagas analisadas pela IA por execução (padrão `10`).
+
+Se um provedor falhar ou atingir limite, o bot tenta o próximo automaticamente; se todos falharem, envia a vaga usando apenas o filtro local.
+
+## Referências
+
+- Arquitetura inspirada em [career-ops](https://github.com/career-ops-hq/career-ops) (licença MIT, Santiago Fernández de Valderrama).
+
 ## Limitações
 
 - Busca páginas públicas do LinkedIn e do InfoJobs, sem login. Se o HTML mudar ou o site limitar acessos, a coleta pode falhar.
