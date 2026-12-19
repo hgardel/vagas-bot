@@ -1,7 +1,8 @@
-venv/
 .env
+seen_jobs.json
+debug_html/
+venv/
 __pycache__/
 *.pyc
-debug_html/
+.pytest_cache/
 .idea/
-seen_jobs.json
