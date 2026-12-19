@@ -44,7 +44,7 @@ def send_telegram(text: str) -> bool:
         return False
 
 
-def format_job_message(job: dict, motivo: str) -> str:
+def format_job_message(job: dict, motivo: str, analise_llm: str = "") -> str:
     linhas = [
         f"Vaga: {job['title']}",
         f"Empresa: {job.get('company') or 'não informada'}",
@@ -53,6 +53,8 @@ def format_job_message(job: dict, motivo: str) -> str:
     ]
     if job.get("posted"):
         linhas.append(f"Data: {job['posted']}")
+    if analise_llm:
+        linhas.append(f"Nota IA: {analise_llm}")
     linhas.append(f"Origem: {job.get('source') or 'não informada'}")
     linhas.append(f"Link: {job['url']}")
     return "\n".join(linhas)
