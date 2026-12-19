@@ -114,3 +114,18 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-l
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "").strip() or "openai/gpt-oss-20b"
 LLM_MAX_CALLS_PER_RUN = int(os.environ.get("LLM_MAX_CALLS_PER_RUN") or "10")
+
+GUPY_SEARCH_TERMS = [
+    "cibersegurança",
+    "cybersecurity",
+    "segurança da informação",
+    "analista soc",
+    "soc analyst",
+    "blue team",
+    "secops",
+    "segurança cibernética",
+]
+
+GUPY_PAGE_SIZE = 100
+GUPY_MAX_PAGES = 2
+GUPY_SKIP_TALENT_POOL = True
