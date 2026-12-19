@@ -101,3 +101,6 @@ def test_falha_nos_dois_provedores_faz_fail_open_sem_vazar_chaves(monkeypatch, c
     assert (enviar, nota) == (True, "")
     assert chave_gemini not in saida
     assert chave_groq not in saida
+
+def test_remove_links_da_nota():
+    assert "http" not in llm_filter._sanitizar_nota("confira https://golpe.com agora")
