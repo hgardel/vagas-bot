@@ -1,6 +1,7 @@
 # Vagas Bot - Alerta de Vagas de Cibersegurança via Telegram
 
-Bot que busca vagas de cibersegurança júnior em LinkedIn e InfoJobs, filtra pelas suas regras (localização e senioridade) e avisa no Telegram quando achar algo novo.
+- Bot que busca vagas de cibersegurança júnior no LinkedIn, no InfoJobs e na Gupy, filtra pelas suas regras (localização e senioridade) e avisa no Telegram quando achar algo novo.
+- A integração com a Gupy utiliza um endpoint não oficial, que pode mudar ou deixar de funcionar sem aviso prévio.
 
 ## Ordem de prioridade das vagas
 
@@ -57,8 +58,9 @@ Se um provedor falhar ou atingir limite, o bot tenta o próximo automaticamente;
 
 ## Limitações
 
-- Busca páginas públicas do LinkedIn e do InfoJobs, sem login. Se o HTML mudar ou o site limitar acessos, a coleta pode falhar.
-- O InfoJobs não entrega empresa nem local. Essas vagas chegam sem esses campos.
+- O LinkedIn e o InfoJobs são lidos pelo HTML público das páginas, sem login. Se o layout mudar ou houver bloqueio anti-bot, a coleta pode falhar.
+- O LinkedIn costuma limitar (erro 429) os IPs compartilhados do GitHub Actions, então nem toda rodada traz vagas de lá.
+- A Gupy é lida por um endpoint não oficial, que pode mudar ou parar sem aviso.- O InfoJobs não entrega empresa nem local. Essas vagas chegam sem esses campos.
 - O filtro usa palavras-chave no título. Títulos fora do padrão podem passar ou ser perdidos.
 - O GitHub pode atrasar execuções agendadas em horários de pico.
 - Uso pessoal. Confira os termos de cada site antes de reutilizar.
