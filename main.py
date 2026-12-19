@@ -1,6 +1,8 @@
 import sys
 import time
+from config import LLM_MAX_CALLS_PER_RUN
 from matcher import is_relevant
+from llm_filter import avaliar_vaga, llm_esta_ativo
 from storage import load_seen, save_seen
 from notifier import send_telegram, format_job_message
 
@@ -15,6 +17,7 @@ def main():
     seen = load_seen()
     novas_encontradas = 0
     falhas_envio = 0
+    llm_chamadas = 0
 
     for scraper_module in SCRAPERS:
         nome = scraper_module.__name__.split(".")[-1]
@@ -36,7 +39,18 @@ def main():
             )
 
             if relevante:
-                msg = format_job_message(job, motivo)
+                enviar_vaga = True
+                nota_ia = ""
+                if llm_esta_ativo() and llm_chamadas < LLM_MAX_CALLS_PER_RUN:
+                    llm_chamadas += 1
+                    enviar_vaga, nota_ia = avaliar_vaga(job, motivo)
+
+                if not enviar_vaga:
+                    print(f"  [DESCARTADA IA] {job['title']} -> {nota_ia or 'sem nota'}")
+                    seen.add(job["url"])
+                    continue
+
+                msg = format_job_message(job, motivo, analise_llm=nota_ia)
                 enviado = send_telegram(msg)
                 if enviado:
                     novas_encontradas += 1
