@@ -92,7 +92,7 @@ HEADERS = {
     "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
 }
 
-LINKEDIN_MAX_PAGES = 2  # 20 resultados por combinação de termo+local
+LINKEDIN_MAX_PAGES = 2
 
 INFOJOBS_PROVINCIA_PARANA = 179
 
@@ -103,3 +103,14 @@ INFOJOBS_SEARCH_TERMS = [
     "soc analyst",
     "analista de ciberseguranca",
 ]
+
+LLM_PROVIDER_ORDER = [
+    p.strip().lower()
+    for p in os.environ.get("LLM_PROVIDER_ORDER", "gemini,groq").split(",")
+    if p.strip()
+]
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "").strip() or "openai/gpt-oss-20b"
+LLM_MAX_CALLS_PER_RUN = int(os.environ.get("LLM_MAX_CALLS_PER_RUN") or "10")
