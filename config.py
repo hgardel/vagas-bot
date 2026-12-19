@@ -48,19 +48,16 @@ KEYWORDS_ADS = [
     "analista de ti",
 ]
 
-# --- Termos NEGATIVOS (se aparecer no título, descarta) ---
 EXCLUDE_KEYWORDS = [
     "senior", "sênior", "sr.", "sr ", "sr",
     "pleno", "lead", "especialista", "mid-level", "mid level", "midlevel",
     "coordenador", "gerente", "gestor", "head", "pl",
-    # área de segurança do trabalho/ocupacional é confundida com
-    # segurança da informação por causa da palavra "segurança" sozinha
     "seguranca do trabalho", "segurança do trabalho",
     "tecnico de seguranca do trabalho", "técnico de segurança do trabalho",
     "engenheiro de seguranca do trabalho", "engenheiro de segurança do trabalho",
     "safety analyst", "safety officer", "occupational safety",
     "seguranca patrimonial", "segurança patrimonial",
-    "vigilante", "porteiro",
+    "vigilante", "porteiro", "red team", "pentest", "pentester", 
 ]
 
 
