@@ -1,4 +1,5 @@
 import json
+import re
 import requests
 from config import (
     LLM_PROVIDER_ORDER,
@@ -27,6 +28,7 @@ def _sanitizar_nota(texto, limite: int = 160) -> str:
     if not texto:
         return ""
     limpo = "".join(ch if ord(ch) <= 0x2000 and ch not in "<>" else " " for ch in str(texto))
+    limpo = re.sub(r"(https?://|www\.)\S+", "", limpo, flags=re.IGNORECASE)
     return " ".join(limpo.split())[:limite]
 
 
