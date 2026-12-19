@@ -34,6 +34,7 @@ CASOS = [
     ("Suporte de TI", SP, "presencial", (False, "presencial_fora_de_pg_sp")),
     ("Suporte de TI", SP, "", (False, "nao_bateu_nenhuma_regra")),
     ("Suporte de TI", PG, "remoto", (False, "nao_bateu_nenhuma_regra")),
+    ("Analista de Segurança Júnior - Red Team", SP, "híbrido", (False, "excluido_por_senioridade")),
     # ordem das regras e bordas
     ("Analista SOC", PG, "remoto ou híbrido", (True, "prioridade_1_remoto")),
     ("Analista SOC", PG, "presencial ou híbrido", (True, "prioridade_2_hibrido_pg")),
