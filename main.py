@@ -3,7 +3,7 @@ import time
 from config import LLM_MAX_CALLS_PER_RUN
 from matcher import is_relevant
 from llm_filter import avaliar_vaga, llm_esta_ativo
-from storage import load_seen, save_seen
+from storage import is_duplicate_signature, job_signature, load_seen, save_seen
 from notifier import send_telegram, format_job_message
 
 from scrapers import linkedin, infojobs, gupy
@@ -34,6 +34,12 @@ def main():
             if job["url"] in seen:
                 continue
 
+            sig = job_signature(job.get("title", ""), job.get("company", ""))
+            if sig and is_duplicate_signature(sig, seen):
+                print(f"  [DUPLICADA] {job['title']} ({job.get('company')}) -> {nome}")
+                seen.add(job["url"])
+                continue
+
             relevante, motivo = is_relevant(
                 job["title"], job.get("location", ""), job.get("modality", "")
             )
@@ -48,6 +54,8 @@ def main():
                 if not enviar_vaga:
                     print(f"  [DESCARTADA IA] {job['title']} -> {nota_ia or 'sem nota'}")
                     seen.add(job["url"])
+                    if sig:
+                        seen.add(sig)
                     continue
 
                 if job.get("source") == "Gupy" and not job.get("salary"):
@@ -60,6 +68,8 @@ def main():
                     novas_encontradas += 1
                     print(f"  [NOVA] {job['title']} -> {motivo}")
                     seen.add(job["url"])
+                    if sig:
+                        seen.add(sig)
                 else:
                     falhas_envio += 1
                     print(f"  [FALHOU ENVIO] {job['title']} -> vai tentar de novo na próxima rodada")
