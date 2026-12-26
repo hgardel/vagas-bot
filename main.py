@@ -6,9 +6,9 @@ from llm_filter import avaliar_vaga, llm_esta_ativo
 from storage import is_duplicate_signature, job_signature, load_seen, save_seen
 from notifier import send_telegram, format_job_message
 
-from scrapers import linkedin, infojobs, gupy, solides
+from scrapers import linkedin, infojobs, gupy, solides, remotar
 
-SCRAPERS = [linkedin, infojobs, gupy, solides]
+SCRAPERS = [linkedin, infojobs, gupy, solides, remotar]
 
 
 def main():

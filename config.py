@@ -145,3 +145,12 @@ SOLIDES_QUERIES = [
 
 SOLIDES_PAGE_SIZE = 20
 SOLIDES_MAX_PAGES = 2
+
+REMOTAR_SEARCH_TERMS = [
+    "cibersegurança",
+    "cybersecurity",
+    "segurança da informação",
+    "analista soc",
+    "soc analyst",
+    "blue team",
+]
