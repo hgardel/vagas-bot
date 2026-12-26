@@ -152,7 +152,7 @@ def _parse_items(items: list[dict], limite: datetime) -> tuple[list[dict], int, 
         modality = WORKPLACE_MAP.get(workplace_raw, "")
         location = _formatar_local(item.get("city"), item.get("state"), modality)
         company = (item.get("careerPageName") or "").strip()
-        description = html.unescape(item.get("description") or "").strip()[:2000]
+        description = html.unescape(item.get("description") or "").strip()[:6000]
 
         jobs.append({
             "id": str(item["id"]) if item.get("id") is not None else "",
@@ -225,39 +225,54 @@ def scrape(debug: bool = False) -> list[dict]:
     return list(unicas.values())
 
 
-def _extract_salary_from_html(page_html: str) -> str:
+def _extract_details_from_html(page_html: str) -> tuple[str, str]:
     if not page_html:
-        return ""
+        return "", ""
     match = re.search(
         r'<script[^>]+id="__NEXT_DATA__"[^>]*>([\s\S]*?)</script>',
         page_html,
     )
     if not match:
-        return ""
+        return "", ""
     try:
         payload = json.loads(match.group(1))
     except ValueError:
-        return ""
+        return "", ""
 
     if not isinstance(payload, dict):
-        return ""
+        return "", ""
 
     job = payload.get("props", {}).get("pageProps", {}).get("job", {})
     if not isinstance(job, dict):
-        return ""
+        return "", ""
 
-    partes = [
-        str(job.get(campo) or "")
+    def _limpar(bruto) -> str:
+        if not bruto:
+            return ""
+        limpo = re.sub(r"<[^>]+>", " ", html.unescape(str(bruto)))
+        return re.sub(r"\s+", " ", limpo).strip()
+
+    campos = {
+        campo: _limpar(job.get(campo))
         for campo in ("description", "responsibilities", "prerequisites", "relevantExperiences")
+    }
+
+    ordem_llm = [
+        ("Requisitos", "prerequisites"),
+        ("Experiencias relevantes", "relevantExperiences"),
+        ("Responsabilidades", "responsibilities"),
+        ("Descricao", "description"),
     ]
-    bruto = html.unescape(" ".join(partes))
-    texto = re.sub(r"<[^>]+>", " ", bruto)
-    texto = re.sub(r"\s+", " ", texto).strip()
+    texto = " | ".join(
+        f"{rotulo}: {campos[chave]}" for rotulo, chave in ordem_llm if campos[chave]
+    )
 
-    valores = re.findall(r"R\$\s?\d{1,3}(?:\.\d{3})*(?:,\d{2})?", texto)
-    if not valores:
-        return ""
-
+    texto_salario = " ".join(
+        campos[chave]
+        for chave in ("description", "responsibilities", "prerequisites", "relevantExperiences")
+        if campos[chave]
+    )
+    valores = re.findall(r"R\$\s?\d{1,3}(?:\.\d{3})*(?:,\d{2})?", texto_salario)
     unicos = []
     for valor in valores:
         normalizado = re.sub(r"^R\$\s?", "R$ ", valor)
@@ -266,11 +281,20 @@ def _extract_salary_from_html(page_html: str) -> str:
         if len(unicos) == 2:
             break
 
-    return " - ".join(unicos)
+    salario = " - ".join(unicos)
+    return texto[:6000], salario
+
+
+def _extract_salary_from_html(page_html: str) -> str:
+    return _extract_details_from_html(page_html)[1]
+
+
+def fetch_details(url: str) -> tuple[str, str]:
+    if not url:
+        return "", ""
+    page_html = fetch(url, retries=1, timeout=15)
+    return _extract_details_from_html(page_html)
 
 
 def fetch_salary(url: str) -> str:
-    if not url:
-        return ""
-    page_html = fetch(url, retries=1, timeout=15)
-    return _extract_salary_from_html(page_html)
+    return fetch_details(url)[1]

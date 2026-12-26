@@ -127,7 +127,7 @@ def _parse_items(items: list[dict], limite: datetime) -> list[dict]:
 
         partes_desc = f"{item.get('subtitle') or ''} {item.get('description') or ''}"
         description = re.sub(r"<[^>]+>", " ", html.unescape(partes_desc))
-        description = re.sub(r"\s+", " ", description).strip()[:2000]
+        description = re.sub(r"\s+", " ", description).strip()[:6000]
 
         jobs.append({
             "id": str(job_id),

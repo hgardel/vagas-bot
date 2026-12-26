@@ -104,3 +104,39 @@ def test_falha_nos_dois_provedores_faz_fail_open_sem_vazar_chaves(monkeypatch, c
 
 def test_remove_links_da_nota():
     assert "http" not in llm_filter._sanitizar_nota("confira https://golpe.com agora")
+
+
+def test_senioridade_prompt_inclui_modalidade_e_descricao():
+    import llm_filter as lf
+
+    job = {
+        "title": "Analista de Ciberseguranca",
+        "company": "SGA",
+        "location": "Belo Horizonte, MG",
+        "modality": "remoto",
+        "source": "Solides",
+        "description": "Experiencia minima de cinco anos em Seguranca da Informacao.",
+    }
+    prompt = lf._montar_prompt(job, "prioridade_1_remoto")
+    assert "Modalidade (campo estruturado do portal): remoto" in prompt
+    assert "Experiencia minima de cinco anos" in prompt
+
+
+def test_senioridade_nivel_pleno_ou_senior_forca_descarte(monkeypatch):
+    import json
+    import llm_filter as lf
+
+    monkeypatch.setattr(lf, "_provedores_ativos", lambda: ["gemini"])
+    monkeypatch.setattr(
+        lf,
+        "_chamar_gemini",
+        lambda prompt: json.dumps({
+            "enviar": True,
+            "nivel": "Sênior",
+            "experiencia": "5+ anos",
+            "nota": "Exige cinco anos em SOC/CSIRT.",
+        }),
+    )
+    enviar, nota = lf.avaliar_vaga({"title": "Analista", "description": "5 anos"}, "prioridade_1_remoto")
+    assert enviar is False
+    assert "cinco anos" in nota

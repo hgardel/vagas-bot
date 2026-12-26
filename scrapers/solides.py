@@ -114,7 +114,7 @@ def _parse_items(items: list[dict], limite: datetime) -> tuple[list[dict], int, 
         location = _format_location(item.get("city"), item.get("state"), modality)
         company = (item.get("companyName") or "").strip()
         description = re.sub(r"<[^>]+>", " ", html.unescape(item.get("description") or ""))
-        description = re.sub(r"\s+", " ", description).strip()[:2000]
+        description = re.sub(r"\s+", " ", description).strip()[:6000]
 
         jobs.append({
             "id": str(job_id),

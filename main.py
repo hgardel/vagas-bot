@@ -45,6 +45,15 @@ def main():
             )
 
             if relevante:
+                if job.get("source") == "Gupy":
+                    full_desc, salary = gupy.fetch_details(job["url"])
+                    if full_desc or salary:
+                        job = dict(job)
+                        if full_desc and len(full_desc) > len(job.get("description") or ""):
+                            job["description"] = full_desc
+                        if salary and not job.get("salary"):
+                            job["salary"] = salary
+
                 enviar_vaga = True
                 nota_ia = ""
                 if llm_esta_ativo() and llm_chamadas < LLM_MAX_CALLS_PER_RUN:
@@ -57,10 +66,6 @@ def main():
                     if sig:
                         seen.add(sig)
                     continue
-
-                if job.get("source") == "Gupy" and not job.get("salary"):
-                    job = dict(job)
-                    job["salary"] = gupy.fetch_salary(job["url"])
 
                 msg = format_job_message(job, motivo, analise_llm=nota_ia)
                 enviado = send_telegram(msg)
