@@ -126,3 +126,22 @@ GUPY_SEARCH_TERMS = [
 GUPY_PAGE_SIZE = 100
 GUPY_MAX_PAGES = 2
 GUPY_SKIP_TALENT_POOL = True
+
+SOLIDES_SEARCH_TERMS = [
+    "cibersegurança",
+    "cybersecurity",
+    "segurança da informação",
+    "analista soc",
+    "blue team",
+]
+
+SOLIDES_QUERIES = [
+    ("remoto", ""),
+    ("hibrido", "PR"),
+    ("presencial", "PR"),
+    ("hibrido", "SP"),
+    ("presencial", "SP"),
+]
+
+SOLIDES_PAGE_SIZE = 20
+SOLIDES_MAX_PAGES = 2
