@@ -77,6 +77,18 @@ def _format_location(city_obj, state_obj, modality: str) -> str:
     return ""
 
 
+def _format_seniority(seniority_obj) -> str:
+    if not isinstance(seniority_obj, list):
+        return ""
+    nomes = []
+    for entry in seniority_obj:
+        if isinstance(entry, dict):
+            nome = (entry.get("name") or "").strip()
+            if nome and nome not in nomes:
+                nomes.append(nome)
+    return ", ".join(nomes)
+
+
 def _salvar_debug_json(nome: str, conteudo: str):
     os.makedirs(DEBUG_DIR, exist_ok=True)
     slug = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in nome)
@@ -126,6 +138,7 @@ def _parse_items(items: list[dict], limite: datetime) -> tuple[list[dict], int, 
             "source": "Sólides",
             "posted": publicada,
             "salary": _format_salary(item.get("salary")),
+            "seniority": _format_seniority(item.get("seniority")),
             "description": description,
         })
 

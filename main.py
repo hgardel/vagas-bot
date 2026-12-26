@@ -2,7 +2,7 @@ import sys
 import time
 from config import LLM_MAX_CALLS_PER_RUN
 from matcher import is_relevant
-from llm_filter import avaliar_vaga, llm_esta_ativo
+from llm_filter import avaliar_vaga, llm_esta_ativo, seniority_bloqueada
 from storage import is_duplicate_signature, job_signature, load_seen, save_seen
 from notifier import send_telegram, format_job_message
 
@@ -45,7 +45,15 @@ def main():
             )
 
             if relevante:
-                if job.get("source") == "Gupy":
+                if seniority_bloqueada(job.get("seniority", "")):
+                    print(f"  [DESCARTADA SENIORIDADE] {job['title']} ({job.get('seniority')})")
+                    seen.add(job["url"])
+                    if sig:
+                        seen.add(sig)
+                    continue
+
+                source = job.get("source")
+                if source == "Gupy":
                     full_desc, salary = gupy.fetch_details(job["url"])
                     if full_desc or salary:
                         job = dict(job)
@@ -53,6 +61,21 @@ def main():
                             job["description"] = full_desc
                         if salary and not job.get("salary"):
                             job["salary"] = salary
+                elif source in ("LinkedIn", "InfoJobs"):
+                    fetcher = linkedin.fetch_details if source == "LinkedIn" else infojobs.fetch_details
+                    full_desc, seniority = fetcher(job["url"])
+                    if full_desc or seniority:
+                        job = dict(job)
+                        if full_desc and len(full_desc) > len(job.get("description") or ""):
+                            job["description"] = full_desc
+                        if seniority and not job.get("seniority"):
+                            job["seniority"] = seniority
+                    if seniority_bloqueada(job.get("seniority", "")):
+                        print(f"  [DESCARTADA SENIORIDADE] {job['title']} ({job.get('seniority')})")
+                        seen.add(job["url"])
+                        if sig:
+                            seen.add(sig)
+                        continue
 
                 enviar_vaga = True
                 nota_ia = ""

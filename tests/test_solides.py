@@ -82,3 +82,20 @@ def test_scrape_solides_deduplica_por_id(monkeypatch):
 
     jobs = solides.scrape()
     assert [j["id"] for j in jobs] == ["10"]
+
+
+def test_parse_solides_extrai_senioridade_estruturada():
+    items = [
+        {
+            "id": 967678,
+            "slug": "sga",
+            "title": "ANALISTA DE CIBERSEGURANÇA",
+            "companyName": "SGA",
+            "jobType": "remoto",
+            "seniority": [{"id": 6, "name": "Sênior", "level": None}],
+            "createdAt": _iso_dias_atras(1),
+        }
+    ]
+    limite = datetime.now(timezone.utc) - timedelta(days=14)
+    jobs, _, _ = solides._parse_items(items, limite)
+    assert jobs[0]["seniority"] == "Sênior"

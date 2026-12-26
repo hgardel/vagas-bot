@@ -63,6 +63,46 @@ def _normalizar_nivel(valor) -> str:
     return norm.encode("ascii", "ignore").decode().strip()
 
 
+_SENIORITY_PERMITIDAS = (
+    "estagio",
+    "junior",
+    "trainee",
+    "aprendiz",
+    "auxiliar",
+    "assistente",
+)
+_SENIORITY_BLOQUEADAS = (
+    "pleno",
+    "mid-level",
+    "mid level",
+    "midlevel",
+    "senior",
+    "especialista",
+    "specialist",
+    "lider",
+    "lead",
+    "coordenador",
+    "coordinator",
+    "gerente",
+    "manager",
+    "gestao",
+    "head",
+    "diretor",
+    "director",
+    "principal",
+    "staff",
+)
+
+
+def seniority_bloqueada(seniority: str) -> bool:
+    norm = _normalizar_nivel(seniority)
+    if not norm:
+        return False
+    if any(re.search(rf"\b{re.escape(p)}\b", norm) for p in _SENIORITY_PERMITIDAS):
+        return False
+    return any(re.search(rf"\b{re.escape(b)}\b", norm) for b in _SENIORITY_BLOQUEADAS)
+
+
 def _interpretar_bool(valor, padrao: bool = True) -> bool:
     if isinstance(valor, bool):
         return valor

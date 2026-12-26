@@ -87,6 +87,62 @@ def _format_location(city: str, state: str, modality: str) -> str:
     return ""
 
 
+_SENIORITY_TAG_KEYWORDS = (
+    ("estagio", "Estágio"),
+    ("trainee", "Trainee"),
+    ("junior", "Júnior"),
+    ("pleno", "Pleno"),
+    ("senior", "Sênior"),
+    ("especialista", "Especialista"),
+    ("tech lead", "Tech Lead"),
+    ("lider", "Líder"),
+    ("coordenador", "Coordenador"),
+    ("gerente", "Gerente"),
+    ("head", "Head"),
+)
+
+
+def _format_seniority(job_tags) -> str:
+    if not isinstance(job_tags, list):
+        return ""
+    encontrados = []
+    for entry in job_tags:
+        if not isinstance(entry, dict):
+            continue
+        tag = entry.get("tag")
+        raw_name = tag.get("name") if isinstance(tag, dict) else entry.get("name")
+        norm_name = _norm(raw_name or "")
+        for chave, rotulo in _SENIORITY_TAG_KEYWORDS:
+            if re.search(rf"\b{re.escape(chave)}\b", norm_name):
+                if rotulo not in encontrados:
+                    encontrados.append(rotulo)
+    return ", ".join(encontrados)
+
+
+def _format_requirements(job_reqs) -> str:
+    if not isinstance(job_reqs, list):
+        return ""
+    obrig = []
+    desej = []
+    for req in job_reqs:
+        if not isinstance(req, dict):
+            continue
+        texto = re.sub(r"<[^>]+>", " ", html.unescape(str(req.get("description") or "")))
+        texto = re.sub(r"\s+", " ", texto).strip()
+        if not texto:
+            continue
+        if req.get("mandatory") is True:
+            obrig.append(texto)
+        else:
+            desej.append(texto)
+    partes = []
+    if obrig:
+        partes.append("Requisitos obrigatorios: " + "; ".join(obrig))
+    if desej:
+        partes.append("Desejaveis: " + "; ".join(desej))
+    return " | ".join(partes)
+
+
 def _salvar_debug_json(nome: str, conteudo: str):
     os.makedirs(DEBUG_DIR, exist_ok=True)
     slug = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in nome)
@@ -125,9 +181,11 @@ def _parse_items(items: list[dict], limite: datetime) -> list[dict]:
         modality = JOB_TYPE_MAP.get(raw_type, "")
         location = _format_location(item.get("city"), item.get("state"), modality)
 
+        requisitos = _format_requirements(item.get("jobRequirements"))
         partes_desc = f"{item.get('subtitle') or ''} {item.get('description') or ''}"
-        description = re.sub(r"<[^>]+>", " ", html.unescape(partes_desc))
-        description = re.sub(r"\s+", " ", description).strip()[:6000]
+        desc_limpa = re.sub(r"<[^>]+>", " ", html.unescape(partes_desc))
+        desc_limpa = re.sub(r"\s+", " ", desc_limpa).strip()
+        description = " | ".join(parte for parte in (requisitos, desc_limpa) if parte)[:6000]
 
         jobs.append({
             "id": str(job_id),
@@ -139,6 +197,7 @@ def _parse_items(items: list[dict], limite: datetime) -> list[dict]:
             "source": "Remotar",
             "posted": publicada,
             "salary": _format_salary(item.get("jobSalary")),
+            "seniority": _format_seniority(item.get("jobTags")),
             "description": description,
         })
 

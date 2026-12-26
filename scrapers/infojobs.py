@@ -1,3 +1,4 @@
+import json
 from urllib.parse import quote
 from bs4 import BeautifulSoup
 from scrapers.http_utils import fetch, save_debug_html
@@ -81,3 +82,65 @@ def _parse(html: str) -> list[dict]:
         })
 
     return jobs
+
+
+def _clean_text(raw) -> str:
+    if not raw:
+        return ""
+    soup = BeautifulSoup(str(raw), "html.parser")
+    return " ".join(soup.get_text(" ", strip=True).split())
+
+
+def _iter_jsonld(node):
+    if isinstance(node, list):
+        for item in node:
+            yield from _iter_jsonld(item)
+    elif isinstance(node, dict):
+        yield node
+        if "@graph" in node:
+            yield from _iter_jsonld(node["@graph"])
+
+
+def _extract_details_from_html(page_html: str) -> tuple[str, str]:
+    if not page_html:
+        return "", ""
+    soup = BeautifulSoup(page_html, "html.parser")
+    description = ""
+    seniority = ""
+
+    for script in soup.select('script[type="application/ld+json"]'):
+        raw = script.string or script.get_text()
+        if not raw:
+            continue
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            continue
+        for obj in _iter_jsonld(data):
+            tipo = obj.get("@type")
+            if tipo == "JobPosting" or (isinstance(tipo, list) and "JobPosting" in tipo):
+                desc = _clean_text(obj.get("description"))
+                if desc:
+                    description = desc[:6000]
+                exp = obj.get("experienceRequirements")
+                if isinstance(exp, str):
+                    seniority = _clean_text(exp)[:120]
+                elif isinstance(exp, dict) and exp.get("monthsOfExperience"):
+                    seniority = f"{exp['monthsOfExperience']} meses"
+                break
+        if description:
+            break
+
+    if not description:
+        meta = soup.select_one('meta[name="description"]')
+        if meta and meta.get("content"):
+            description = _clean_text(meta["content"])[:6000]
+
+    return description, seniority
+
+
+def fetch_details(url: str) -> tuple[str, str]:
+    if not url:
+        return "", ""
+    page_html = fetch(url, retries=1, timeout=15)
+    return _extract_details_from_html(page_html)

@@ -1,3 +1,4 @@
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from bs4 import BeautifulSoup
@@ -123,3 +124,51 @@ def _parse(html: str) -> list[dict]:
             "posted": publicada,
         })
     return jobs
+
+
+DETAIL_ENDPOINT = "https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{job_id}"
+
+
+def _extract_job_id(url: str) -> str:
+    if not url:
+        return ""
+    match = re.search(r"-(\d{6,})(?:/|\?|$)|/view/(\d{6,})(?:/|\?|$)", str(url))
+    if not match:
+        return ""
+    return match.group(1) or match.group(2) or ""
+
+
+def _extract_details_from_html(page_html: str) -> tuple[str, str]:
+    if not page_html:
+        return "", ""
+    soup = BeautifulSoup(page_html, "html.parser")
+    desc_el = (
+        soup.select_one(".show-more-less-html__markup")
+        or soup.select_one(".description__text")
+    )
+    description = ""
+    if desc_el:
+        description = " ".join(desc_el.get_text(" ", strip=True).split())[:6000]
+
+    seniority = ""
+    for item in soup.select(".description__job-criteria-item"):
+        header_el = item.select_one(".description__job-criteria-subheader")
+        val_el = item.select_one(".description__job-criteria-text")
+        if not header_el or not val_el:
+            continue
+        header = header_el.get_text(" ", strip=True).lower()
+        if "seniority" in header or "nível de experi" in header or "nivel de experi" in header:
+            seniority = val_el.get_text(" ", strip=True)
+            break
+
+    return description, seniority
+
+
+def fetch_details(url: str) -> tuple[str, str]:
+    job_id = _extract_job_id(url)
+    target = DETAIL_ENDPOINT.format(job_id=job_id) if job_id else url
+    if not target:
+        return "", ""
+    time.sleep(2)
+    page_html = fetch(target, retries=1, timeout=15)
+    return _extract_details_from_html(page_html)

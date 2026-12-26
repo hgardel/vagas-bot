@@ -140,3 +140,15 @@ def test_senioridade_nivel_pleno_ou_senior_forca_descarte(monkeypatch):
     enviar, nota = lf.avaliar_vaga({"title": "Analista", "description": "5 anos"}, "prioridade_1_remoto")
     assert enviar is False
     assert "cinco anos" in nota
+
+
+def test_seniority_bloqueada_respeita_niveis_de_entrada():
+    import llm_filter as lf
+
+    assert lf.seniority_bloqueada("Sênior") is True
+    assert lf.seniority_bloqueada("Pleno") is True
+    assert lf.seniority_bloqueada("Mid-Senior level") is True
+    assert lf.seniority_bloqueada("Júnior, Pleno") is False
+    assert lf.seniority_bloqueada("Estágio") is False
+    assert lf.seniority_bloqueada("Entry level") is False
+    assert lf.seniority_bloqueada("") is False

@@ -73,3 +73,33 @@ def test_scrape_remotar_deduplica_por_id(monkeypatch):
 
     jobs = remotar.scrape()
     assert [j["id"] for j in jobs] == ["77"]
+
+
+def test_parse_remotar_extrai_senioridade_e_requisitos():
+    items = [
+        {
+            "id": 176623,
+            "title": "Analista de Segurança de Aplicações (AppSec)",
+            "company": {"name": "Jump"},
+            "type": "hybrid",
+            "city": "São Paulo",
+            "state": "SP",
+            "jobTags": [
+                {"tag": {"name": "💬 Inglês"}},
+                {"tag": {"name": "😎 Pleno"}},
+                {"tag": {"name": "🏢 Vaga híbrida"}},
+            ],
+            "jobRequirements": [
+                {"description": "Experiência prática em SAST e DAST", "mandatory": True},
+                {"description": "Segurança em nuvem", "mandatory": False},
+            ],
+            "subtitle": "Atuação em AppSec",
+            "description": "<p>Torre de Seguranca</p>",
+            "createdAt": _iso_dias_atras(1),
+        }
+    ]
+    limite = datetime.now(timezone.utc) - timedelta(days=14)
+    jobs = remotar._parse_items(items, limite)
+    assert jobs[0]["seniority"] == "Pleno"
+    assert jobs[0]["description"].startswith("Requisitos obrigatorios: Experiência prática em SAST e DAST")
+    assert "Desejaveis: Segurança em nuvem" in jobs[0]["description"]
