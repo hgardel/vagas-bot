@@ -119,3 +119,23 @@ def test_scrape_deduplica_por_id_e_ignora_total_travado(monkeypatch):
 
     jobs = gupy.scrape()
     assert [j["id"] for j in jobs] == ["1", "2", "3"]
+
+
+def test_extract_salary_from_html_extrai_faixa_unica():
+    page = (
+        '<html><script id="__NEXT_DATA__" type="application/json">'
+        '{"props":{"pageProps":{"job":{"description":"Remuneracao R$3.500,00 a R$ 4.500,00",'
+        '"prerequisites":"R$3.500,00 e bonus R$ 9.000"}}}}'
+        '</script></html>'
+    )
+    assert gupy._extract_salary_from_html(page) == "R$ 3.500,00 - R$ 4.500,00"
+
+
+def test_extract_salary_from_html_sem_valor_ou_json():
+    assert gupy._extract_salary_from_html("<html>sem dados</html>") == ""
+    assert (
+        gupy._extract_salary_from_html(
+            '<script id="__NEXT_DATA__">{"props":{"pageProps":{"job":{"description":"a combinar"}}}}</script>'
+        )
+        == ""
+    )

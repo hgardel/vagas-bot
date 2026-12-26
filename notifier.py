@@ -51,6 +51,8 @@ def format_job_message(job: dict, motivo: str, analise_llm: str = "") -> str:
         f"Local: {job.get('location') or 'não informado'}",
         f"Prioridade: {PRIORIDADES.get(motivo, motivo)}",
     ]
+    if job.get("salary"):
+        linhas.append(f"Salário: {job['salary']}")
     if job.get("posted"):
         linhas.append(f"Data: {job['posted']}")
     if analise_llm:

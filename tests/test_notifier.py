@@ -79,3 +79,17 @@ def test_envio_desativa_preview_do_link(monkeypatch):
     assert notifier.send_telegram("oi") is True
     assert enviados[0]["json"]["link_preview_options"] == {"is_disabled": True}
     assert "parse_mode" not in enviados[0]["json"]
+
+
+def test_inclui_salario_sem_caractere_fora_do_limite():
+    job = {
+        "title": "Analista SOC",
+        "company": "Empresa X",
+        "location": "Curitiba, PR",
+        "salary": "R$ 3.500 - R$ 4.500/mês",
+        "source": "Gupy",
+        "url": "https://exemplo.com/2",
+    }
+    msg = notifier.format_job_message(job, "prioridade_6_hibrido_curitiba_londrina")
+    assert "Salário: R$ 3.500 - R$ 4.500/mês" in msg
+    assert not any(ord(c) > 0x2000 for c in msg)

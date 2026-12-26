@@ -50,6 +50,10 @@ def main():
                     seen.add(job["url"])
                     continue
 
+                if job.get("source") == "Gupy" and not job.get("salary"):
+                    job = dict(job)
+                    job["salary"] = gupy.fetch_salary(job["url"])
+
                 msg = format_job_message(job, motivo, analise_llm=nota_ia)
                 enviado = send_telegram(msg)
                 if enviado:

@@ -1,6 +1,7 @@
 import html
 import json
 import os
+import re
 import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
@@ -222,3 +223,54 @@ def scrape(debug: bool = False) -> list[dict]:
             offset += len(items)
 
     return list(unicas.values())
+
+
+def _extract_salary_from_html(page_html: str) -> str:
+    if not page_html:
+        return ""
+    match = re.search(
+        r'<script[^>]+id="__NEXT_DATA__"[^>]*>([\s\S]*?)</script>',
+        page_html,
+    )
+    if not match:
+        return ""
+    try:
+        payload = json.loads(match.group(1))
+    except ValueError:
+        return ""
+
+    if not isinstance(payload, dict):
+        return ""
+
+    job = payload.get("props", {}).get("pageProps", {}).get("job", {})
+    if not isinstance(job, dict):
+        return ""
+
+    partes = [
+        str(job.get(campo) or "")
+        for campo in ("description", "responsibilities", "prerequisites", "relevantExperiences")
+    ]
+    bruto = html.unescape(" ".join(partes))
+    texto = re.sub(r"<[^>]+>", " ", bruto)
+    texto = re.sub(r"\s+", " ", texto).strip()
+
+    valores = re.findall(r"R\$\s?\d{1,3}(?:\.\d{3})*(?:,\d{2})?", texto)
+    if not valores:
+        return ""
+
+    unicos = []
+    for valor in valores:
+        normalizado = re.sub(r"^R\$\s?", "R$ ", valor)
+        if normalizado not in unicos:
+            unicos.append(normalizado)
+        if len(unicos) == 2:
+            break
+
+    return " - ".join(unicos)
+
+
+def fetch_salary(url: str) -> str:
+    if not url:
+        return ""
+    page_html = fetch(url, retries=1, timeout=15)
+    return _extract_salary_from_html(page_html)
