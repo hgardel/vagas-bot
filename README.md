@@ -1,7 +1,9 @@
 # Vagas Bot - Alerta de Vagas de Cibersegurança via Telegram
 
-- Bot que busca vagas de cibersegurança júnior no LinkedIn, no InfoJobs e na Gupy, filtra pelas suas regras (localização e senioridade) e avisa no Telegram quando achar algo novo.
-- A integração com a Gupy utiliza um endpoint não oficial, que pode mudar ou deixar de funcionar sem aviso prévio.
+- Bot que busca vagas de cibersegurança júnior no LinkedIn, no InfoJobs, na Gupy, na Sólides e na Remotar, filtra pelas suas regras (localização e senioridade) e avisa no Telegram quando achar algo novo.
+- As integrações com a Gupy e a Sólides utilizam endpoints não oficiais, que podem mudar ou deixar de funcionar sem aviso prévio.
+- Quando a vaga nova vem da Gupy, o bot consulta o HTML da página para extrair menções a salário em `R$`.
+- Vagas repetidas entre portais são deduplicadas por assinatura normalizada de título + empresa (ignorando quando a empresa não é informada, como no InfoJobs).
 
 ## Ordem de prioridade das vagas
 
